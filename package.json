@@ -1,0 +1,10 @@
+{
+  "name": "amazon-ml-admin-backend",
+  "version": "1.0.0",
+  "description": "Simple backend server with a POST API for img and source strings.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC"
+}
