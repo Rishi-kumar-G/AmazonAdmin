@@ -65,9 +65,42 @@ async function saveRecord(payload) {
   return record;
 }
 
+async function getLatestRecords(limit = 10) {
+  try {
+    const fileContent = await fs.readFile(DB_FILE, "utf8");
+
+    return fileContent
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+      .slice(-limit)
+      .reverse()
+      .map((line) => JSON.parse(line));
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return [];
+    }
+
+    throw error;
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/health") {
     return sendJson(res, 200, { status: "ok" });
+  }
+
+  if (req.method === "GET" && req.url === "/api") {
+    try {
+      const data = await getLatestRecords();
+
+      return sendJson(res, 200, {
+        count: data.length,
+        data
+      });
+    } catch {
+      return sendJson(res, 500, { error: "Failed to read saved data." });
+    }
   }
 
   if (req.method !== "POST" || req.url !== "/api") {
